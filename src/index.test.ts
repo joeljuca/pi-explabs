@@ -55,6 +55,27 @@ function refreshContext(overrides?: Record<string, unknown>) {
   };
 }
 
+/**
+ * Persisted-catalog stand-in: what pi passes as context.stored on the
+ * cache-restore pass (models-store.json entry).
+ */
+function storedEntry() {
+  return {
+    models: [
+      {
+        id: "aion-2.0",
+        name: "Aion 2.0",
+        reasoning: false,
+        input: ["text"],
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+        contextWindow: 128_000,
+        maxTokens: 4096,
+      },
+    ],
+    checkedAt: 1,
+  };
+}
+
 const ENV_VARS = [
   "EXPLABS_API_KEY",
   "EXPLABS_BASE_URL",
@@ -326,17 +347,35 @@ describe("refreshModels", () => {
     );
   });
 
-  it("does not fetch during the cache-restore pass (allowNetwork=false)", async () => {
-    const models = await provider.refreshModels(refreshContext({ allowNetwork: false }));
+  it("restores the persisted catalog during the cache-restore pass (allowNetwork=false)", async () => {
+    const publish = vi.fn(async () => true);
+    const stored = storedEntry();
+
+    const models = await provider.refreshModels(
+      refreshContext({ allowNetwork: false, stored, publish }),
+    );
+
+    expect(models).toEqual(stored.models);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it("returns an empty list without clearing storage when nothing is persisted", async () => {
+    const publish = vi.fn(async () => true);
+
+    const models = await provider.refreshModels(refreshContext({ allowNetwork: false, publish }));
 
     expect(models).toEqual([]);
     expect(fetch).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
   });
 
-  it("does not fetch when pi resolved no credential", async () => {
-    const models = await provider.refreshModels(refreshContext({ credential: undefined }));
+  it("keeps the persisted catalog when pi resolved no credential", async () => {
+    const stored = storedEntry();
 
-    expect(models).toEqual([]);
+    const models = await provider.refreshModels(refreshContext({ credential: undefined, stored }));
+
+    expect(models).toEqual(stored.models);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -371,6 +410,32 @@ describe("refreshModels", () => {
       {
         id: "aion-2.0",
         name: "aion-2.0",
+        reasoning: false,
+        input: ["text"],
+        cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+        contextWindow: 128_000,
+        maxTokens: 4096,
+      },
+    ]);
+  });
+
+  it("persists the fetched catalog so offline passes can restore it", async () => {
+    const publish = vi.fn(async () => true);
+    fetch.mockResolvedValue(mockResponse({ data: [{ id: "aion-2.0", name: "Aion 2.0" }] }));
+
+    await provider.refreshModels(refreshContext({ publish }));
+
+    expect(publish).toHaveBeenCalledTimes(1);
+    const publication = publish.mock.calls[0][0] as {
+      persist?: { models: { id: string }[]; checkedAt: number };
+      update?: unknown;
+    };
+    expect(publication.update).toBeUndefined();
+    expect(publication.persist?.checkedAt).toEqual(expect.any(Number));
+    expect(publication.persist?.models).toEqual([
+      {
+        id: "aion-2.0",
+        name: "Aion 2.0",
         reasoning: false,
         input: ["text"],
         cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },

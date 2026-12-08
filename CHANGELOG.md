@@ -35,9 +35,11 @@ Templates:
 ### Changed
 
 - `/login explabs` now points at `auth.json` and `EXPLABS_API_KEY`
-- The `/models` fetch now uses the credential pi resolved, runs once per refresh (it used to run twice), and is skipped when pi refreshes offline or no API key is configured
+- The `/models` fetch now uses the credential pi resolved, runs once per refresh (it used to run twice), and only runs on pi's network pass — it's skipped when no API key is configured
 
 ### Fixed
+
+- The model catalog is no longer cleared when pi runs its offline refresh pass, which broke restoring `explabs` models at startup; the fetched catalog is now persisted and restored from it
 
 ### Removed
 

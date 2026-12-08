@@ -7,7 +7,7 @@
  * @packageDocumentation
  */
 
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ProviderModelConfig } from "@earendil-works/pi-coding-agent";
 import Debug from "debug";
 
 const debug = Debug("pi-explabs");
@@ -151,19 +151,26 @@ export function createExplabsExtension(config?: ExperientialLabsConfig) {
       api: apiFormat,
 
       async refreshModels(context) {
-        const { signal, credential, allowNetwork } = context;
+        const { signal, credential, allowNetwork, stored, publish } = context;
+        // pi's ModelsStoreEntry types persisted catalogs as full Model objects;
+        // applyExtension() fills api/provider/baseUrl back in when restoring.
+        type StoredCatalog = NonNullable<typeof context.stored>["models"];
 
         // pi refreshes in two passes: a cache-restore pass before auth is resolved
         // (allowNetwork=false), then the network pass carrying the effective
         // credential — stored auth.json entry first, configured apiKey as fallback.
+        // Passes that can't fetch hand back the persisted catalog: returning []
+        // here would clear models pi already has and break restore at startup.
+        const restored = stored ? [...stored.models] : [];
+
         if (!allowNetwork) {
-          return [];
+          return restored;
         }
 
         const key = credential?.type === "api_key" ? credential.key : undefined;
         if (!key) {
           debug("pi resolved no API key, skipping model fetch");
-          return [];
+          return restored;
         }
 
         const modelsUrl = `${baseUrl}/models`;
@@ -195,7 +202,7 @@ export function createExplabsExtension(config?: ExperientialLabsConfig) {
           throw new Error("Invalid response format: expected 'data' to be an array");
         }
 
-        return payload.data.map((model) => ({
+        const models: ProviderModelConfig[] = payload.data.map((model) => ({
           id: model.id,
           name: model.name ?? model.id,
           reasoning: false,
@@ -209,6 +216,17 @@ export function createExplabsExtension(config?: ExperientialLabsConfig) {
           contextWindow: model.context_window ?? 128_000,
           maxTokens: model.max_tokens ?? 4096,
         }));
+
+        // Persist for the next offline pass (models-store.json).
+        // SAFETY: pi types a persisted catalog as full Model objects; these are
+        // ProviderModelConfig entries. The round-trip is safe because only this
+        // refreshModels reads the entry back, and applyExtension() fills in
+        // api/provider/baseUrl before the restored models reach pi.
+        await publish({
+          persist: { models: models as unknown as StoredCatalog, checkedAt: Date.now() },
+        });
+
+        return models;
       },
     });
   };

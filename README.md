@@ -1,6 +1,6 @@
 # pi-explabs
 
-[![npm version](https://img.shields.io/npm/v/pi-explabs.svg?color=red&logo=npm)](https://www.npmjs.com/package/pi-explabs)
+[![npm](https://img.shields.io/npm/v/pi-explabs.svg?color=red&logo=npm)](https://www.npmjs.com/package/pi-explabs)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?logo=apache)](LICENSE)
 [![GitHub](https://img.shields.io/badge/joeljuca/pi--explabs-white?logo=github&logoColor=black)](https://github.com/joeljuca/pi-explabs)
 [![Codeberg](https://img.shields.io/badge/joeljuca/pi--explabs-blue?logo=codeberg&logoColor=white)](https://codeberg.org/joeljuca/pi-explabs)

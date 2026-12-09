@@ -1,4 +1,4 @@
-# Contributing to @joeljuca/pi-explabs
+# Contributing to pi-explabs
 
 Thank you for your interest in contributing! This document provides guidelines and instructions for contributing to this project.
 
@@ -119,10 +119,10 @@ Refactor API response handling
 3. Test with pi:
    ```bash
    # Test without installing
-   pi -e npm:@joeljuca/pi-explabs
+   pi -e npm:pi-explabs
 
    # Or install and test
-   pi install npm:@joeljuca/pi-explabs
+   pi install npm:pi-explabs
    ```
 
 ### Debug Logging

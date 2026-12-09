@@ -1,5 +1,5 @@
 {
-  "name": "@joeljuca/pi-explabs",
+  "name": "pi-explabs",
   "version": "0.1.0",
   "description": "pi extension for Experiential Labs",
   "type": "module",

@@ -100,7 +100,7 @@ function resolveApiFormat(config?: ApiFormat): ApiFormat {
  *
  * @example
  * ```typescript
- * import explabsProvider from "@joeljuca/pi-explabs";
+ * import explabsProvider from "pi-explabs";
  *
  * // Default: openai-completions
  * export default explabsProvider();

@@ -1,6 +1,6 @@
-# @joeljuca/pi-explabs
+# pi-explabs
 
-[![npm version](https://img.shields.io/npm/v/@joeljuca/pi-explabs.svg?color=red&logo=npm)](https://www.npmjs.com/package/@joeljuca/pi-explabs)
+[![npm version](https://img.shields.io/npm/v/pi-explabs.svg?color=red&logo=npm)](https://www.npmjs.com/package/pi-explabs)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?logo=apache)](LICENSE)
 [![GitHub](https://img.shields.io/badge/joeljuca/pi--explabs-white?logo=github&logoColor=black)](https://github.com/joeljuca/pi-explabs)
 [![Codeberg](https://img.shields.io/badge/joeljuca/pi--explabs-blue?logo=codeberg&logoColor=white)](https://codeberg.org/joeljuca/pi-explabs)
@@ -23,7 +23,7 @@ First, you'll obviously need pi installed in your system. Instructions at [pi.de
 Then, installing the extension is trivial:
 
 ```
-pi install npm:@joeljuca/pi-explabs
+pi install npm:pi-explabs
 ```
 
 You'll need an API key to authenticate. Get one at [experientiallabs.ai](https://experientiallabs.ai).
